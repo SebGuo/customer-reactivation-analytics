@@ -4,6 +4,8 @@
 
 **[Interactive dashboard ↗](https://sebguo.github.io/customer-reactivation-analytics/)** · [SQL](sql/outcomes.sql) · [Results](results/effects.csv) · [Assumptions](simulate.py)
 
+[![Paid returns versus holdout and sensitivity to reward cost](dashboard-preview.jpg)](https://sebguo.github.io/customer-reactivation-analytics/)
+
 **Should we pay customers to come back?** The simulated $5 offer produced the most returns and the lowest net contribution. I would test email against in-app messaging before paying for another reward campaign.
 
 | Group | Assigned | Paid returns within 14 days | Lift vs holdout | Extra fees per 1,000 | Cost per 1,000 | Net per 1,000 |

@@ -1,26 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Customer reactivation | Sebastian Guo</title><link rel="stylesheet" href="style.css">
-<style>
-.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
-.split section{margin:0}.bar{position:relative;background:#edf2f0;height:22px;margin-top:6px;border-radius:3px}
-.bar i{display:block;height:100%;background:#12867d;border-radius:3px}
-.bar em{position:absolute;height:34px;border-left:2px dashed #283f55;top:-6px}
-.group{margin:21px 0 0}.group .row{font-size:14px;gap:5px}
-input{width:100%;margin:12px 0 0}
-#price{color:var(--green);font-size:24px}
-.line{border-top:1px solid var(--line);padding:10px 0}
-#cash{margin:13px 0 0}
-#take{min-height:48px}
-@media(max-width:840px){.split{grid-template-columns:1fr}}
-</style></head><body>
-<nav><a href="https://github.com/SebGuo">Sebastian Guo</a><small>05 &nbsp; / &nbsp; Lifecycle analytics</small><a href="https://github.com/SebGuo/customer-reactivation-analytics">Methods &amp; code ↗</a></nav>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b10">
+<title>Customer reactivation | Sebastian Guo</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head><body>
+<div class="mast">
+  <a class="identity" href="https://github.com/SebGuo"><span aria-hidden="true">SG</span>Sebastian Guo</a>
+  <div class="dest" role="navigation" aria-label="Portfolio">
+    <a href="https://sebguo.github.io/global-app-distribution-operations/">Mobile</a>
+    <a href="https://sebguo.github.io/exchange-growth-analytics/results/">Growth</a>
+    <a href="https://sebguo.github.io/event-commercial-analytics/">Events</a>
+    <a href="https://sebguo.github.io/customer-reactivation-analytics/" aria-current="page">Reactivation</a>
+    <a href="https://sebguo.github.io/campaign-portfolio-operations/">Planning</a>
+    <a href="https://sebguo.github.io/ai-financial-sentiment-analytics/">Applied AI<svg class="out" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+  </div>
+  <a class="source" href="https://github.com/SebGuo/customer-reactivation-analytics">Methods &amp; code <svg class="out" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+</div>
 <main>
-<header><div><div class="tag">Simulated experiment · 12,000 accounts</div>
-<h1>What brings customers back?</h1>
-<p>Compare three campaigns with the customers who returned without a prompt.</p></div>
-<label>Inactivity<select id="band"><option>All customers</option><option>30–59 days</option><option>60–89 days</option><option>90–179 days</option></select></label></header>
-<div id="summary" class="cards" aria-live="polite"></div>
+<header class="hero">
+  <div class="art" aria-hidden="true"></div>
+  <div class="eyebrow">Lifecycle analytics</div>
+  <h1>Customer reactivation</h1>
+  <p>Which campaigns bring customers back to paid trading at a profit?</p>
+  <div class="meta"><span>12,000 accounts</span><span>Simulated trial</span><span>USD</span></div>
+</header>
+<div class="strip"><label>Inactivity<select id="band"><option>All customers</option><option>30–59 days</option><option>60–89 days</option><option>90–179 days</option></select></label><span>Compare each campaign with customers who received no prompt.</span></div>
+<div id="summary" class="kpis" aria-live="polite"></div>
 <div class="split">
 <section><h2>Paid return within 14 days</h2><p class="note">Share of assigned customers. The dashed line marks the holdout rate.</p>
 <div id="bars"></div></section>
@@ -39,7 +45,7 @@ input{width:100%;margin:12px 0 0}
 <p class="note">Paid activity on the exact day after the qualifying return. These conditional rates describe different sets of returners.</p>
 <div class="scroll"><table><thead><tr><th>Group</th><th>Returners</th><th>Day 7</th><th>Day 30</th></tr></thead><tbody id="repeat"></tbody></table></div>
 </section>
-<footer><span>Independent synthetic cohort · USD · No customer data</span><a href="https://github.com/SebGuo/customer-reactivation-analytics/blob/main/sql/outcomes.sql">Inspect the SQL ↗</a></footer>
+<footer><span>Independent synthetic cohort · USD · No customer data</span><a href="https://github.com/SebGuo/customer-reactivation-analytics/blob/main/sql/outcomes.sql">Inspect the SQL<svg class="out" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a></footer>
 </main><script>
 const data=/*DATA*/[];
 const el=id=>document.getElementById(id);
@@ -47,7 +53,7 @@ const money=(n,d=0)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'U
 const fmt=n=>n.toLocaleString('en-US');
 const pct=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—';
 const label=x=>x.arm==='Reward'?'Email + reward':x.arm;
-const card=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><span>'+c+'</span></div>';
+const card=(a,b,c)=>'<div class="metric"><small>'+a+'</small><b class="value">'+b+'</b><span>'+c+'</span></div>';
 const line=(a,b)=>'<div class="row line"><span>'+a+'</span><b>'+b+'</b></div>';
 function render(){
  const price=Number(el('slider').value);
@@ -57,7 +63,7 @@ function render(){
  const best=rows.reduce((a,b)=>a.net>b.net?a:b);
  const base=hold.rate;
  el('summary').innerHTML=card('Assigned per arm',fmt(n),'Four balanced groups')+card('Organic return',base.toFixed(2)+'%',fmt(hold.paid)+' in holdout')+card('Reward lift',reward.lift.toFixed(2)+' pp','vs. holdout')+card('Highest net / 1k',money(best.net,2),label(best));
- el('bars').innerHTML=[hold,...rows].map(x=>'<div class="group"><div class="row"><b>'+label(x)+'</b><span>'+x.rate.toFixed(2)+'% &nbsp; · &nbsp; '+fmt(x.paid)+' of '+fmt(n)+'</span></div><div class="bar"><i style="width:'+x.rate/0.32+'%;background:'+(x===hold?'#8a9ca3':x===reward?'#c16b40':'#12867d')+'"></i><em style="left:'+base/0.32+'%"></em></div></div>').join('');
+ el('bars').innerHTML=[hold,...rows].map(x=>'<div class="group"><div class="row"><b>'+label(x)+'</b><span>'+x.rate.toFixed(2)+'% &nbsp; · &nbsp; '+fmt(x.paid)+' of '+fmt(n)+'</span></div><div class="bar"><i style="width:'+x.rate/0.32+'%;background:'+(x===hold?'linear-gradient(90deg,#526076,#adbacd)':x===reward?'linear-gradient(90deg,#267a9e,#68e4ed)':'var(--shine)')+'"></i><em style="left:'+base/0.32+'%"></em></div></div>').join('');
  el('price').textContent=money(price);
  el('cash').innerHTML=line('Extra fees / 1k',money(reward.inc_fees,2))+line('Sending + rewards / 1k',money(reward.spend,2))+line('Net / 1k','<span class="'+(reward.net>=0?'good':'bad')+'">'+money(reward.net,2)+'</span>');
  el('breakeven').textContent='Break-even reward ≈ '+money((reward.inc_fees-50)*n/1000/reward.awards,2)+'. Response is held fixed at the $5 offer level.';
