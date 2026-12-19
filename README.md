@@ -1,4 +1,4 @@
-[Sebastian Guo](https://github.com/SebGuo) &nbsp; / &nbsp; **M04** &nbsp; / &nbsp; Lifecycle analytics
+[Sebastian Guo](https://github.com/SebGuo) &nbsp; / &nbsp; **M04** &nbsp; / &nbsp; Lifecycle analytics &nbsp; / &nbsp; [Case study](https://sebguo.github.io/cases/m04/) · [Portfolio](https://sebguo.github.io/)
 
 # Customer Lifecycle & Reactivation
 
