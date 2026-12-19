@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer reactivation | Sebastian Guo</title><link rel="stylesheet" href="style.css">
+<style>
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.split section{margin:0}.bar{position:relative;background:#edf2f0;height:22px;margin-top:6px;border-radius:3px}
+.bar i{display:block;height:100%;background:#12867d;border-radius:3px}
+.bar em{position:absolute;height:34px;border-left:2px dashed #283f55;top:-6px}
+.group{margin:21px 0 0}.group .row{font-size:14px;gap:5px}
+input{width:100%;margin:12px 0 0}
+#price{color:var(--green);font-size:24px}
+.line{border-top:1px solid var(--line);padding:10px 0}
+#cash{margin:13px 0 0}
+#take{min-height:48px}
+@media(max-width:840px){.split{grid-template-columns:1fr}}
+</style></head><body>
+<nav><a href="https://github.com/SebGuo">Sebastian Guo</a><small>05 &nbsp; / &nbsp; Lifecycle analytics</small><a href="https://github.com/SebGuo/customer-reactivation-analytics">Methods &amp; code ↗</a></nav>
+<main>
+<header><div><div class="tag">Simulated experiment · 12,000 accounts</div>
+<h1>What brings customers back?</h1>
+<p>Compare three campaigns with the customers who returned without a prompt.</p></div>
+<label>Inactivity<select id="band"><option>All customers</option><option>30–59 days</option><option>60–89 days</option><option>90–179 days</option></select></label></header>
+<div id="summary" class="cards" aria-live="polite"></div>
+<div class="split">
+<section><h2>Paid return within 14 days</h2><p class="note">Share of assigned customers. The dashed line marks the holdout rate.</p>
+<div id="bars"></div></section>
+<section><div class="row"><h2>Reward economics</h2><b id="price"></b></div>
+<label for="slider">Cost per qualifying return</label>
+<input id="slider" type="range" min="0" max="10" value="5" step="1">
+<div class="row legend" style="justify-content:space-between"><span>$0</span><span>Cost sensitivity only</span><span>$10</span></div>
+<div id="cash" aria-live="polite"></div>
+<p class="note" id="breakeven"></p></section></div>
+<aside id="take" aria-live="polite"></aside>
+<section><div class="row"><h2>Campaign comparison</h2><a href="effects.csv" download>Export all scenarios ↓</a></div>
+<p class="note">Lift in percentage points (pp). Net contribution per 1,000 assigned, after send costs and rewards. Brackets show approximate 95% intervals.</p>
+<div class="scroll"><table><thead><tr><th>Campaign</th><th>Reached</th><th>Paid returns</th><th>Lift [95%]</th><th>Cost / extra return</th><th>Net [95%]</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="note">Email reach counts deliveries. In-app reach counts impressions. Everyone assigned remains in the analysis, including those never reached.</p></section>
+<section><h2>Did returning customers trade again?</h2>
+<p class="note">Paid activity on the exact day after the qualifying return. These conditional rates describe different sets of returners.</p>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Returners</th><th>Day 7</th><th>Day 30</th></tr></thead><tbody id="repeat"></tbody></table></div>
+</section>
+<footer><span>Independent synthetic cohort · USD · No customer data</span><a href="https://github.com/SebGuo/customer-reactivation-analytics/blob/main/sql/outcomes.sql">Inspect the SQL ↗</a></footer>
+</main><script>
+const data=/*DATA*/[];
+const el=id=>document.getElementById(id);
+const money=(n,d=0)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—';
+const label=x=>x.arm==='Reward'?'Email + reward':x.arm;
+const card=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><span>'+c+'</span></div>';
+const line=(a,b)=>'<div class="row line"><span>'+a+'</span><b>'+b+'</b></div>';
+function render(){
+ const price=Number(el('slider').value);
+ const rows=data.filter(x=>x.arm!=='Holdout'&&x.segment===el('band').value&&(x.arm!=='Reward'||x.reward_usd===price));
+ const reward=rows.at(-1), n=reward.assigned;
+ const hold=data.find(x=>x.segment===el('band').value&&x.arm==='Holdout');
+ const best=rows.reduce((a,b)=>a.net>b.net?a:b);
+ const base=hold.rate;
+ el('summary').innerHTML=card('Assigned per arm',fmt(n),'Four balanced groups')+card('Organic return',base.toFixed(2)+'%',fmt(hold.paid)+' in holdout')+card('Reward lift',reward.lift.toFixed(2)+' pp','vs. holdout')+card('Highest net / 1k',money(best.net,2),label(best));
+ el('bars').innerHTML=[hold,...rows].map(x=>'<div class="group"><div class="row"><b>'+label(x)+'</b><span>'+x.rate.toFixed(2)+'% &nbsp; · &nbsp; '+fmt(x.paid)+' of '+fmt(n)+'</span></div><div class="bar"><i style="width:'+x.rate/0.32+'%;background:'+(x===hold?'#8a9ca3':x===reward?'#c16b40':'#12867d')+'"></i><em style="left:'+base/0.32+'%"></em></div></div>').join('');
+ el('price').textContent=money(price);
+ el('cash').innerHTML=line('Extra fees / 1k',money(reward.inc_fees,2))+line('Sending + rewards / 1k',money(reward.spend,2))+line('Net / 1k','<span class="'+(reward.net>=0?'good':'bad')+'">'+money(reward.net,2)+'</span>');
+ el('breakeven').textContent='Break-even reward ≈ '+money((reward.inc_fees-50)*n/1000/reward.awards,2)+'. Response is held fixed at the $5 offer level.';
+ el('take').textContent=(price===5?'The reward generates '+(reward.paid-hold.paid)+' extra returns versus holdout, but pays all '+reward.paid+' qualifying customers. ':'This changes payout costs only. Re-test demand at the new price. ')+label(best)+' has the highest estimated net contribution. '+(best.net_lo<=0?'Its interval includes zero. Collect more evidence.':'Test it against the next-best option before scaling.');
+ el('results').innerHTML=rows.map(x=>'<tr><td><b>'+label(x)+'</b></td><td>'+fmt(x.reached)+'</td><td>'+x.paid+'</td><td>'+x.lift+' ['+x.lift_lo+', '+x.lift_hi+']</td><td>'+(x.cost_per_extra==null?'—':money(x.cost_per_extra,2))+'</td><td class="'+(x.net>=0?'good':'bad')+'"><b>'+money(x.net)+'</b> ['+money(x.net_lo)+', '+money(x.net_hi)+']</td></tr>').join('');
+ el('repeat').innerHTML=[hold,...rows].map(x=>'<tr><td>'+label(x)+'</td><td>'+x.paid+'</td><td>'+x.d7+' · '+pct(x.d7,x.paid)+'</td><td>'+x.d30+' · '+pct(x.d30,x.paid)+'</td></tr>').join('');
+}
+el('slider').oninput=render;el('band').onchange=render;render();
+</script></body></html>
