@@ -6,6 +6,10 @@
 
 [![Paid returns versus holdout and sensitivity to reward cost](dashboard-preview.jpg)](https://sebguo.github.io/customer-reactivation-analytics/)
 
+**At MEXC** I segmented inactive UK customers, estimated incentive costs and configured email and in-app campaigns. I checked eligibility before payout.
+
+**Public analysis with generated accounts**
+
 **Reactivation and reward economics. Should we pay customers to come back?** The simulated $5 offer produced the most returns and the lowest net contribution. I would test email against in-app messaging before paying for another reward campaign.
 
 | Group | Assigned | Paid returns within 14 days | Lift vs holdout | Extra fees per 1,000 | Cost per 1,000 | Net per 1,000 |
@@ -25,7 +29,7 @@ Email and in-app differ by just $11.29 per 1,000. Their individual intervals aga
 
 ## What I worked on
 
-I segmented UK customers, configured reactivation emails and pop-ups, reviewed campaign participation and estimated incentive costs. This independent exercise reconstructs how I would evaluate that work. The experiment, customer histories and economics are simulated. No production export, contact list or historical experiment results are included. This population is independent of the [acquisition case](https://github.com/SebGuo/exchange-growth-analytics).
+The experiment, customer histories and economics are simulated. No production export, contact list or historical experiment results are included. This population is independent of the [acquisition case](https://github.com/SebGuo/exchange-growth-analytics).
 
 ## How to read the experiment
 
